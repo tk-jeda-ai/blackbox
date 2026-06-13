@@ -1,0 +1,17 @@
+node_modules/
+.dev.vars
+.wrangler/
+dist/
+.env
+.envrc
+session-log.md
+
+# local backend (no-CF dev)
+server/node_modules/
+server/dist/
+**/.env
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+server/data/
