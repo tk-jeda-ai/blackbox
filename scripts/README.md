@@ -1,0 +1,3 @@
+# Demo driver
+
+A self-contained, deterministic Playwright driver that performs the ideal BlackBox demo take for screen recording. Make sure the prototype is running at `http://localhost:5180`, then run `cd scripts && npm i && npm run demo` — a headed Chrome window opens at 1440x900; start your screen recording and let it drive itself through opening the seeded Demo Store project, ensuring dark mode, running the AI agents, holding on the human-in-the-loop pause, replying and marking the case a pass, finishing the run, and opening the Report. Pacing is tunable via the `SPEED` env var (`SPEED=0.4 npm run demo` for a quick dry run), `BASE_URL` overrides the target, and `HEADLESS=1 npm run demo` runs windowless for a quick smoke check.

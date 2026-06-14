@@ -1,4 +1,4 @@
-import type { CaseStatus, Priority, EscalationReason } from '@/mock/data'
+import type { CaseStatus, Priority, EscalationReason, TestCase } from '@/mock/data'
 
 interface StatusMeta {
   label: string
@@ -38,4 +38,24 @@ export function countByStatus(statuses: CaseStatus[]): Record<CaseStatus, number
   }
   for (const s of statuses) base[s] += 1
   return base
+}
+
+/**
+ * The status a case should be *bucketed* under for the counters, which differs
+ * from its raw board status during an in-run pause: a case that is mid-run but
+ * awaiting a human decision is surfaced as "Needs human" so the counter agrees
+ * with the per-row "Needs you" badge (P2-12). `awaitingIds` is the set of case
+ * ids the run engine has paused on (status === 'running' with `awaiting`).
+ */
+export function bucketStatus(c: TestCase, awaitingIds?: ReadonlySet<string>): CaseStatus {
+  if (c.status === 'running' && awaitingIds?.has(c.id)) return 'needs_human'
+  return c.status
+}
+
+/** Counts cases by their *bucketed* status (paused cases fold into needs_human). */
+export function countCases(
+  cases: TestCase[],
+  awaitingIds?: ReadonlySet<string>,
+): Record<CaseStatus, number> {
+  return countByStatus(cases.map((c) => bucketStatus(c, awaitingIds)))
 }

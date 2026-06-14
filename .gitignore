@@ -15,3 +15,9 @@ server/dist/
 *.db
 *.db-journal
 server/data/
+
+# generated demo media (large; the video goes to YouTube, not the repo)
+scripts/recordings/
+scripts/**/verify-*.png
+scripts/*.aiff
+scripts/*.wav

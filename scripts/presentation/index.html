@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BlackBox — QA that knows when to ask for help</title>
+<link rel="stylesheet" href="presentation.css" />
+</head>
+<body>
+  <!-- Letterbox wrapper centers the fixed 1920x1080 stage and scales it to viewport -->
+  <div id="viewport">
+    <div id="stage" aria-label="BlackBox launch video">
+
+      <!-- Persistent living background: radial glow + grid + noise -->
+      <div class="bg-layer">
+        <div class="bg-glow" id="bgGlow"></div>
+        <div class="bg-glow bg-glow-2"></div>
+        <div class="bg-grid"></div>
+        <div class="bg-noise"></div>
+        <div class="bg-vignette"></div>
+        <!-- ambient emotional spill (driven per-scene) -->
+        <div class="bg-spill" id="bgSpill"></div>
+      </div>
+
+      <!-- ============ SCENE 1 — SPLASH ============ -->
+      <section class="scene" data-scene="1">
+        <div class="splash-lockup" id="splashLockup1">
+          <div class="logo-row">
+            <svg class="logo-glyph" viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
+              <defs>
+                <linearGradient id="glyphGrad1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#818CF8"/>
+                  <stop offset="1" stop-color="#22D3EE"/>
+                </linearGradient>
+              </defs>
+              <rect class="glyph-rect" x="14" y="14" width="72" height="72" rx="18"
+                    fill="none" stroke="url(#glyphGrad1)" stroke-width="6"
+                    pathLength="100" />
+              <rect class="glyph-fill" x="14" y="14" width="72" height="72" rx="18"
+                    fill="url(#glyphGrad1)" opacity="0"/>
+            </svg>
+            <h1 class="wordmark" id="wordmark1">
+              <span class="wm-mask">BlackBox</span>
+              <span class="light-sweep"></span>
+            </h1>
+          </div>
+          <p class="splash-tag" id="splashTag1">QA that knows when to ask for help.</p>
+          <p class="splash-foot" id="splashFoot1">Powered by Opus 4.8 · Claude Build Day</p>
+        </div>
+      </section>
+
+      <!-- ============ SCENE 2 — THE PROBLEM ============ -->
+      <section class="scene" data-scene="2">
+        <div class="fault-line" id="faultLine"></div>
+        <h2 class="s2-head" id="s2Head">QA is stuck.</h2>
+        <div class="s2-cols" id="s2Cols">
+          <div class="s2-col s2-left">
+            <div class="s2-divider" id="s2Divider"></div>
+            <div class="s2-label">Manual testing</div>
+            <div class="s2-sub">Slow. Expensive.</div>
+          </div>
+          <div class="s2-col s2-right">
+            <div class="s2-label">Automated scripts</div>
+            <div class="s2-sub">Brittle. <span class="s2-flicker" id="s2Flicker">Can't judge.</span></div>
+          </div>
+        </div>
+        <h3 class="s2-punch" id="s2Punch">Neither one can make a <span class="grad-text">judgment call</span>.</h3>
+      </section>
+
+      <!-- ============ SCENE 3 — WHAT BLACKBOX IS ============ -->
+      <section class="scene" data-scene="3">
+        <div class="s3-frame frame" id="s3Frame">
+          <div class="frame-chrome">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <div class="frame-url">app.blackbox.qa / board</div>
+          </div>
+          <div class="frame-shot">
+            <img src="assets/board-dark.png" alt="BlackBox board" draggable="false" />
+            <!-- pulse-highlight rings for status pills (positioned over the real pills) -->
+            <span class="pill-ring ring-pass" id="ring3Pass"></span>
+            <span class="pill-ring ring-fail" id="ring3Fail"></span>
+            <span class="pill-ring ring-need" id="ring3Need"></span>
+            <span class="chip-glow chip-ai" id="chip3Ai"></span>
+            <span class="chip-glow chip-hu" id="chip3Hu"></span>
+          </div>
+        </div>
+        <div class="s3-copy">
+          <h2 class="s3-head" id="s3Head">One board. <span class="grad-text">AI agents</span> and human testers.</h2>
+          <p class="s3-sub" id="s3Sub">The agents run high-volume browser testing autonomously — and escalate the calls that need a human.</p>
+        </div>
+      </section>
+
+      <!-- ============ SCENE 4 — DISCOVER → PLAN → TEST ============ -->
+      <section class="scene" data-scene="4">
+        <h2 class="s4-head" id="s4Head">Point it at any web app.</h2>
+        <div class="s4-rail">
+          <svg class="s4-line-svg" viewBox="0 0 1400 80" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="flowGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#818CF8"/>
+                <stop offset="1" stop-color="#22D3EE"/>
+              </linearGradient>
+            </defs>
+            <path id="flowPath" d="M 130 40 L 700 40 L 1270 40" fill="none"
+                  stroke="url(#flowGrad)" stroke-width="3" pathLength="100"
+                  class="flow-path"/>
+            <circle id="flowDot" class="flow-dot" r="7" fill="#22D3EE"/>
+          </svg>
+          <div class="s4-nodes">
+            <div class="s4-node" data-node="1">
+              <div class="s4-thumb frame">
+                <div class="frame-chrome mini"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+                <div class="frame-shot"><img src="assets/discovery.png" alt="Discovery" draggable="false" style="object-position: 30% 30%; transform: scale(1.9);" /></div>
+              </div>
+              <div class="s4-node-dot"></div>
+              <div class="s4-node-title">DISCOVER</div>
+              <div class="s4-node-sub">Opus 4.8 finds the features</div>
+            </div>
+            <div class="s4-node" data-node="2">
+              <div class="s4-thumb frame">
+                <div class="frame-chrome mini"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+                <div class="frame-shot"><img src="assets/board-dark.png" alt="Plan" draggable="false" style="object-position: 50% 32%; transform: scale(1.4);" /></div>
+              </div>
+              <div class="s4-node-dot"></div>
+              <div class="s4-node-title">PLAN</div>
+              <div class="s4-node-sub">It writes + self-grades the cases</div>
+            </div>
+            <div class="s4-node" data-node="3">
+              <div class="s4-thumb frame">
+                <div class="frame-chrome mini"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+                <div class="frame-shot"><img src="assets/theater-running.png" alt="Test" draggable="false" style="object-position: 50% 38%; transform: scale(1.5);" /></div>
+              </div>
+              <div class="s4-node-dot"></div>
+              <div class="s4-node-title">TEST</div>
+              <div class="s4-node-sub">Agents run them in a real browser</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SCENE 5 — WOW LIVE RUN ============ -->
+      <section class="scene" data-scene="5">
+        <div class="kicker kicker-tl" id="s5Kicker"><span class="live-dot"></span>LIVE AGENT RUN</div>
+        <div class="s5-frame frame kenburns" id="s5Frame">
+          <div class="frame-chrome">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <div class="frame-url">app.blackbox.qa / run</div>
+          </div>
+          <div class="frame-shot">
+            <img src="assets/theater-running.png" alt="Live run theater" draggable="false" />
+            <!-- composited live overlays -->
+            <span class="cursor-ring" id="s5Cursor"></span>
+            <div class="ov-actionlog" id="s5Log">
+              <div class="ov-log-row" data-r="1"><span class="ov-log-ic">➤</span><b>Navigate</b>&nbsp;/products<span class="ov-log-t">@0s</span></div>
+              <div class="ov-log-row" data-r="2"><span class="ov-log-ic">✦</span><b>Click</b>&nbsp;"Aurora desk lamp"<span class="ov-log-t">@2s</span></div>
+              <div class="ov-log-row" data-r="3"><span class="ov-log-ic">✦</span><b>Assert</b>&nbsp;cart == 1 ✓<span class="ov-log-t">@4s</span></div>
+            </div>
+            <div class="ov-queuechip" id="s5Chip">
+              <span class="ov-chip-id">TC-01</span>
+              <span class="ov-chip-state" id="s5ChipState">Queued</span>
+            </div>
+            <div class="ov-conf" id="s5Conf">
+              <div class="ov-conf-label">CONFIDENCE <span id="s5ConfNum">0%</span></div>
+              <div class="ov-conf-track"><div class="ov-conf-fill" id="s5ConfFill"></div></div>
+            </div>
+          </div>
+        </div>
+        <h2 class="s5-head lower-third" id="s5Head">It clicks, types, and grades its own work.</h2>
+        <div class="s5-callout" id="s5Callout">Self-grading · <b>91% confidence</b></div>
+      </section>
+
+      <!-- ============ SCENE 6 — THE BUG ============ -->
+      <section class="scene" data-scene="6">
+        <h2 class="s6-head" id="s6Head">It already caught a real bug.</h2>
+        <div class="s6-frame frame" id="s6Frame">
+          <div class="frame-chrome">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <div class="frame-url">app.blackbox.qa / board</div>
+          </div>
+          <div class="frame-shot s6-shot" id="s6Shot">
+            <img src="assets/board-dark.png" alt="Board fail row" draggable="false" />
+            <span class="s6-rowmask" id="s6RowMask"></span>
+            <span class="s6-rowunderline" id="s6Underline"></span>
+            <span class="s6-failpulse" id="s6FailPulse"></span>
+          </div>
+        </div>
+        <div class="s6-callout" id="s6Callout">
+          <span class="s6-callout-code">NOTREAL99</span>
+          Invalid promo still applied a discount.
+        </div>
+      </section>
+
+      <!-- ============ SCENE 7 — JUDGMENT-CALL SETUP ============ -->
+      <section class="scene" data-scene="7">
+        <div class="kicker kicker-tl" id="s7Kicker">TC-05 · NOT PASS-OR-FAIL</div>
+        <div class="s7-frame frame" id="s7Frame">
+          <div class="frame-chrome">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <div class="frame-url">app.blackbox.qa / run · TC-05</div>
+          </div>
+          <div class="frame-shot s7-shot" id="s7Shot">
+            <img src="assets/theater-escalation.png" alt="Escalation theater" draggable="false" />
+            <div class="s7-banner" id="s7Banner">Done.</div>
+            <span class="s7-focus-ring" id="s7Focus"></span>
+            <div class="s7-logrow" id="s7LogRow"><b>Assert</b>&nbsp;Banner text = "Done." — <span class="s7-amb" id="s7Amb">ambiguous</span></div>
+          </div>
+        </div>
+        <h2 class="s7-head" id="s7Head">"Newsletter confirmation is clear and on-brand."</h2>
+        <p class="s7-sub" id="s7Sub">The page submits… and the message just says "Done."</p>
+      </section>
+
+      <!-- ============ SCENE 8 — CONFIDENCE DROPS TO 42% ============ -->
+      <section class="scene" data-scene="8">
+        <div class="kicker kicker-tc" id="s8Kicker">WATCH THE CONFIDENCE</div>
+        <div class="s8-meter-wrap" id="s8MeterWrap">
+          <svg class="s8-meter" viewBox="0 0 600 360" aria-hidden="true">
+            <defs>
+              <linearGradient id="meterFillGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#34D399"/>
+                <stop offset="0.5" stop-color="#FBBF24"/>
+                <stop offset="1" stop-color="#F87171"/>
+              </linearGradient>
+            </defs>
+            <!-- track arc -->
+            <path d="M 70 300 A 230 230 0 0 1 530 300" fill="none"
+                  stroke="rgba(255,255,255,0.10)" stroke-width="26" stroke-linecap="round"/>
+            <!-- animated fill arc -->
+            <path id="s8Arc" d="M 70 300 A 230 230 0 0 1 530 300" fill="none"
+                  stroke="url(#meterFillGrad)" stroke-width="26" stroke-linecap="round"
+                  pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+            <!-- 80% threshold tick -->
+            <g id="s8Tick">
+              <line x1="300" y1="40" x2="300" y2="74" stroke="#FFFFFF" stroke-width="3"
+                    stroke-dasharray="5 4" opacity="0.85" transform="rotate(54 300 300)"/>
+            </g>
+          </svg>
+          <div class="s8-num" id="s8Num">91<span class="s8-pct">%</span></div>
+          <div class="s8-threshold-label" id="s8ThreshLabel">Escalation threshold · 80%</div>
+          <span class="s8-ripple" id="s8Ripple"></span>
+        </div>
+        <h2 class="s8-verdict" id="s8Verdict">Below threshold. The agent isn't sure.</h2>
+        <div class="s8-logs" id="s8Logs">
+          <div class="s8-logrow" data-r="1">Escalate · Confidence 0.42 &lt; 0.8 → relay to human</div>
+          <div class="s8-logrow" data-r="2">Escalate · Confidence 0.42 &lt; 0.8 → relay to human</div>
+        </div>
+      </section>
+
+      <!-- ============ SCENE 9 — AGENT PAUSES & ASKS ============ -->
+      <section class="scene" data-scene="9">
+        <div class="s9-frame frame" id="s9Frame">
+          <div class="frame-chrome">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <div class="frame-url">app.blackbox.qa / run · TC-05</div>
+          </div>
+          <div class="frame-shot s9-shot" id="s9Shot">
+            <img src="assets/hitl-pause.png" alt="Human in the loop pause" draggable="false" />
+            <div class="s9-paused-chip" id="s9PausedChip"><span class="live-dot"></span>Paused — needs your input</div>
+            <div class="s9-dim" id="s9Dim"></div>
+            <!-- the HITL panel highlight ring sits over the right rail of the screenshot -->
+            <span class="s9-panel-spot" id="s9PanelSpot"></span>
+            <span class="s9-badge-ring" id="s9BadgeRing"></span>
+          </div>
+        </div>
+        <h2 class="s9-thesis" id="s9Thesis">It doesn't guess. It <span class="grad-text">asks</span>.</h2>
+      </section>
+
+      <!-- ============ SCENE 10 — HUMAN RESOLVES ============ -->
+      <section class="scene" data-scene="10">
+        <div class="s10-panel" id="s10Panel">
+          <div class="s10-badge"><span class="s10-badge-ic">◼</span>AGENT ATLAS NEEDS YOUR INPUT</div>
+          <p class="s10-q">The newsletter confirmation just shows "Done." — is that clear and on-brand enough to pass?</p>
+          <div class="s10-replylabel">YOUR REPLY</div>
+          <div class="s10-replybox">
+            <span class="s10-replytext" id="s10ReplyText"></span><span class="s10-caret" id="s10Caret"></span>
+          </div>
+          <div class="s10-btns">
+            <button class="s10-btn s10-btn-pass">Looks good — pass</button>
+            <button class="s10-btn s10-btn-fail" id="s10BtnFail">Not acceptable — fail</button>
+          </div>
+        </div>
+        <h2 class="s10-head" id="s10Head">One line. The run picks up where it left off.</h2>
+        <div class="s10-toast" id="s10Toast"><span class="s10-toast-ic">✓</span>TC-05 resolved as fail</div>
+      </section>
+
+      <!-- ============ SCENE 11 — EVERYTHING LOGGED ============ -->
+      <section class="scene" data-scene="11">
+        <h2 class="s11-head" id="s11Head">Every step, evidenced and time-stamped.</h2>
+        <div class="s11-frame frame" id="s11Frame">
+          <div class="frame-chrome">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <div class="frame-url">app.blackbox.qa / report</div>
+          </div>
+          <div class="frame-shot s11-shot" id="s11Shot">
+            <img src="assets/report-dark.png" alt="Report and audit trail" draggable="false" />
+            <span class="s11-tile-hl" id="s11Tile1"></span>
+            <span class="s11-tile-hl" id="s11Tile2"></span>
+            <span class="s11-events-hl" id="s11Events"></span>
+          </div>
+        </div>
+        <div class="s11-callout" id="s11Callout">
+          <span class="s11-clip">📎</span>
+          <span><b>TC-05</b> escalated to a human — judgment call (<span class="s11-conf" id="s11Conf">confidence 0.42</span>), with the decision attached.</span>
+        </div>
+      </section>
+
+      <!-- ============ SCENE 12 — BENEFITS ============ -->
+      <section class="scene" data-scene="12">
+        <h2 class="s12-head" id="s12Head">Why teams ship with BlackBox.</h2>
+        <div class="s12-accent" id="s12Accent"></div>
+        <ul class="s12-list" id="s12List">
+          <li class="s12-item" data-i="1"><span class="s12-check"></span><span class="s12-text"><b>Autonomous coverage</b> — agents run the high-volume cases.</span></li>
+          <li class="s12-item s12-diff" data-i="2"><span class="s12-check check-amber"></span><span class="s12-text"><b>Knows its limits</b> — escalates judgment calls instead of guessing.</span></li>
+          <li class="s12-item" data-i="3"><span class="s12-check"></span><span class="s12-text"><b>One shared board</b> — AI and humans, same grid.</span></li>
+          <li class="s12-item" data-i="4"><span class="s12-check"></span><span class="s12-text"><b>Reports you can trust</b> — every verdict evidenced and logged.</span></li>
+        </ul>
+      </section>
+
+      <!-- ============ SCENE 13 — HOW TO USE (4 STEPS) ============ -->
+      <section class="scene" data-scene="13">
+        <h2 class="s13-head" id="s13Head">Live in four steps.</h2>
+        <div class="s13-progress" id="s13Progress"></div>
+        <div class="s13-steps">
+          <div class="s13-step" data-i="1">
+            <div class="s13-num"><span class="s13-num-roll" data-n="01">01</span></div>
+            <div class="s13-label">Add a URL + what changed</div>
+          </div>
+          <div class="s13-step" data-i="2">
+            <div class="s13-num"><span class="s13-num-roll" data-n="02">02</span></div>
+            <div class="s13-label">Opus discovers the features — you edit the list</div>
+          </div>
+          <div class="s13-step" data-i="3">
+            <div class="s13-num"><span class="s13-num-roll" data-n="03">03</span></div>
+            <div class="s13-label">Assign each case to an agent or a human</div>
+          </div>
+          <div class="s13-step" data-i="4">
+            <div class="s13-num"><span class="s13-num-roll" data-n="04">04</span></div>
+            <div class="s13-label">Watch the run — resolve any escalation inline</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SCENE 14 — OUTRO / CTA ============ -->
+      <section class="scene" data-scene="14">
+        <div class="splash-lockup" id="splashLockup14">
+          <div class="logo-row">
+            <svg class="logo-glyph" viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
+              <defs>
+                <linearGradient id="glyphGrad14" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#818CF8"/>
+                  <stop offset="1" stop-color="#22D3EE"/>
+                </linearGradient>
+              </defs>
+              <rect x="14" y="14" width="72" height="72" rx="18" fill="url(#glyphGrad14)"/>
+            </svg>
+            <h1 class="wordmark">
+              <span class="wm-mask">BlackBox</span>
+              <span class="light-sweep" id="sweep14"></span>
+            </h1>
+          </div>
+          <p class="splash-tag outro-tag">QA that knows when to ask for help.</p>
+          <p class="splash-foot" id="splashFoot14">Powered by Opus 4.8 · Claude Build Day</p>
+        </div>
+      </section>
+
+      <!-- final cut-to-black -->
+      <div id="blackout"></div>
+    </div>
+  </div>
+
+  <script src="presentation.js"></script>
+</body>
+</html>

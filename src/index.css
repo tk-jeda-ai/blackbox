@@ -21,19 +21,22 @@
   --muted-foreground: oklch(0.5 0.02 260);
   --accent: oklch(0.95 0.01 260);
   --accent-foreground: oklch(0.27 0.02 260);
-  --destructive: oklch(0.57 0.23 27);
+  --destructive: oklch(0.52 0.21 27);
   --destructive-foreground: oklch(0.99 0.005 250);
   --border: oklch(0.91 0.005 255);
   --input: oklch(0.91 0.005 255);
   --ring: oklch(0.62 0.19 265);
 
-  /* status palette */
-  --success: oklch(0.6 0.17 152);
-  --warning: oklch(0.7 0.17 65);
-  --info: oklch(0.58 0.18 245);
+  /* status palette — light mode darkened so status text on a 10–20% tint
+     clears WCAG AA 4.5:1 against card/background (P1-4). */
+  --success: oklch(0.48 0.13 152);
+  --warning: oklch(0.5 0.12 60);
+  --info: oklch(0.5 0.16 250);
 
-  /* agent accent — the cyan that means "AI is acting" */
-  --agent: oklch(0.68 0.15 220);
+  /* agent accent — the cyan that means "AI is acting"; --agent here is the
+     readable text/border tone (darkened for contrast on its own tint),
+     while the brighter live-run cyan lives in --grad-agent below. */
+  --agent: oklch(0.5 0.12 235);
   --agent-foreground: oklch(0.18 0.03 240);
 
   /* signature gradient (logo, hero CTA, live-run glow) */

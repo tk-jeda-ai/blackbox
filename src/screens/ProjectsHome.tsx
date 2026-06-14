@@ -1,8 +1,21 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
-import { Plus, ExternalLink, Sparkles, PlayCircle, Box, Globe, Check } from 'lucide-react'
+import {
+  Plus,
+  ExternalLink,
+  Sparkles,
+  PlayCircle,
+  Box,
+  Globe,
+  Check,
+  MoreHorizontal,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -15,20 +28,43 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { useStore } from '@/lib/store'
+import { seededProjectId } from '@/mock/data'
 import type { Project, TestCase, CaseStatus } from '@/mock/data'
 import { statusMeta } from '@/lib/status'
 import { listContainer, listItem, spring, dur, ease } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { ProjectEditorDialog } from './ProjectEditorDialog'
 
 const SAMPLE_URL = 'https://app.demo.store'
+
+// The product thesis — surfaced persistently above the grid, not only in the hero.
+const THESIS = 'QA that knows when to ask for help — escalating judgment calls to a human.'
 
 // Status groups shown in the card's segmented bar, in narrative order.
 const SEGMENT_ORDER: CaseStatus[] = ['pass', 'fail', 'needs_human', 'running', 'queued', 'manual']
 
+// A well-formed http(s) URL with a host, e.g. https://app.example.com.
+function isValidHttpUrl(value: string): boolean {
+  let parsed: URL
+  try {
+    parsed = new URL(value.trim())
+  } catch {
+    return false
+  }
+  return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.hostname.length > 0
+}
+
 export function ProjectsHome() {
-  const { projects, createProject, getCases } = useStore()
+  const { projects, createProject, getCases, updateProject, deleteProject, restartDiscovery } = useStore()
   const navigate = useNavigate()
   const reduce = useReducedMotion()
 
@@ -37,6 +73,26 @@ export function ProjectsHome() {
   const [url, setUrl] = useState(SAMPLE_URL)
   const [seeded, setSeeded] = useState(true)
   const [igniting, setIgniting] = useState(false)
+
+  // Project targeted by the edit dialog / confirmation dialogs (null = closed).
+  const [editing, setEditing] = useState<Project | null>(null)
+  const [deleting, setDeleting] = useState<Project | null>(null)
+  const [restarting, setRestarting] = useState<Project | null>(null)
+
+  function confirmRestart() {
+    if (!restarting) return
+    const id = restarting.id
+    restartDiscovery(id)
+    setRestarting(null)
+    navigate(`/p/${id}/setup`)
+  }
+
+  function confirmDelete() {
+    if (!deleting) return
+    deleteProject(deleting.id)
+    setDeleting(null)
+    toast('Project deleted')
+  }
 
   function chooseSeeded(next: boolean) {
     setSeeded(next)
@@ -50,13 +106,16 @@ export function ProjectsHome() {
     setIgniting(false)
   }
 
-  const canCreate = name.trim().length > 0
+  // The seeded target is always valid; a custom target must be a well-formed
+  // http(s) URL — we no longer silently fall back to SAMPLE_URL for a blank one.
+  const urlValid = seeded || isValidHttpUrl(url)
+  const canCreate = name.trim().length > 0 && urlValid
 
   function submit() {
     if (!canCreate || igniting) return
     const project = createProject({
       name: name.trim(),
-      targetUrl: url.trim() || SAMPLE_URL,
+      targetUrl: seeded ? SAMPLE_URL : url.trim(),
       seeded,
     })
     // brief "ignition" beat before navigating, so the create feels intentional
@@ -75,12 +134,34 @@ export function ProjectsHome() {
     setOpen(true)
   }
 
+  // The "Watch the demo" CTA should land on a board that actually exists. Prefer
+  // the seeded demo-store project; otherwise the first available project. If none
+  // exists (the empty state), the hero hides the CTA entirely so it never
+  // dead-ends to a "Project not found" board.
+  const watchTarget = projects.find((p) => p.id === seededProjectId)?.id ?? projects[0]?.id
+
   return (
     <div className="mx-auto max-w-5xl px-6 py-8">
       {projects.length === 0 ? (
-        <FirstRunHero reduce={!!reduce} onNew={openDialog} onWatch={() => navigate('/p/demo-store/board')} />
+        <FirstRunHero
+          reduce={!!reduce}
+          onNew={openDialog}
+          onWatch={watchTarget ? () => navigate(`/p/${watchTarget}/board`) : undefined}
+        />
       ) : (
         <>
+          {/* Persistent thesis banner — the product's reason for being, kept in
+              view above the grid (not only on the zero-projects hero). */}
+          <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-border bg-muted/30 px-3.5 py-2.5">
+            <span
+              aria-hidden
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-grad-agent text-white"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+            </span>
+            <p className="text-sm leading-snug text-muted-foreground">{THESIS}</p>
+          </div>
+
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <h1 className="text-xl font-semibold tracking-tight">Projects</h1>
@@ -107,6 +188,9 @@ export function ProjectsHome() {
                 cases={getCases(p.id)}
                 reduce={!!reduce}
                 onOpen={() => navigate(`/p/${p.id}/board`)}
+                onEdit={() => setEditing(p)}
+                onRestart={() => setRestarting(p)}
+                onDelete={() => setDeleting(p)}
               />
             ))}
           </motion.div>
@@ -122,18 +206,117 @@ export function ProjectsHome() {
         setUrl={setUrl}
         seeded={seeded}
         chooseSeeded={chooseSeeded}
+        urlValid={urlValid}
         canCreate={canCreate}
         igniting={igniting}
         onSubmit={submit}
         reduce={!!reduce}
       />
+
+      <ProjectEditorDialog
+        open={editing !== null}
+        onOpenChange={(v) => !v && setEditing(null)}
+        project={editing}
+        onSubmit={(fields) => {
+          if (editing) updateProject(editing.id, fields)
+        }}
+      />
+
+      <RestartDiscoveryDialog
+        project={restarting}
+        onOpenChange={(v) => !v && setRestarting(null)}
+        onConfirm={confirmRestart}
+      />
+
+      <DeleteProjectDialog
+        project={deleting}
+        onOpenChange={(v) => !v && setDeleting(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
+  )
+}
+
+// ── Restart-discovery confirmation ─────────────────────────────────────────────
+
+function RestartDiscoveryDialog({
+  project,
+  onOpenChange,
+  onConfirm,
+}: {
+  project: Project | null
+  onOpenChange: (v: boolean) => void
+  onConfirm: () => void
+}) {
+  return (
+    <Dialog open={project !== null} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Restart discovery for {project?.name}?</DialogTitle>
+          <DialogDescription>
+            This replaces the current plan and run history, then re-learns the app from scratch.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={onConfirm}>
+            <RotateCcw className="h-4 w-4" />
+            Restart discovery
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+// ── Delete confirmation ───────────────────────────────────────────────────────
+
+function DeleteProjectDialog({
+  project,
+  onOpenChange,
+  onConfirm,
+}: {
+  project: Project | null
+  onOpenChange: (v: boolean) => void
+  onConfirm: () => void
+}) {
+  return (
+    <Dialog open={project !== null} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Delete {project?.name}?</DialogTitle>
+          <DialogDescription>
+            This removes its test cases and run history. This can&apos;t be undone.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button variant="destructive" onClick={onConfirm}>
+            <Trash2 className="h-4 w-4" />
+            Delete
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
 // ── First-run hero ────────────────────────────────────────────────────────────
 
-function FirstRunHero({ reduce, onNew, onWatch }: { reduce: boolean; onNew: () => void; onWatch: () => void }) {
+function FirstRunHero({
+  reduce,
+  onNew,
+  onWatch,
+}: {
+  reduce: boolean
+  onNew: () => void
+  /** Omitted when no project exists to watch — the CTA is then hidden so it can't dead-end. */
+  onWatch?: () => void
+}) {
   return (
     <motion.div
       className="flex flex-col items-center px-4 py-16 text-center sm:py-24"
@@ -174,10 +357,12 @@ function FirstRunHero({ reduce, onNew, onWatch }: { reduce: boolean; onNew: () =
           <Plus className="h-4 w-4" />
           New project
         </Button>
-        <Button size="lg" variant="ghost" onClick={onWatch}>
-          <PlayCircle className="h-4 w-4" />
-          Watch the 60-second demo
-        </Button>
+        {onWatch && (
+          <Button size="lg" variant="ghost" onClick={onWatch}>
+            <PlayCircle className="h-4 w-4" />
+            Watch the 60-second demo
+          </Button>
+        )}
       </div>
     </motion.div>
   )
@@ -190,13 +375,19 @@ function ProjectCard({
   cases,
   reduce,
   onOpen,
+  onEdit,
+  onRestart,
+  onDelete,
 }: {
   project: Project
   cases: TestCase[]
   reduce: boolean
   onOpen: () => void
+  onEdit: () => void
+  onRestart: () => void
+  onDelete: () => void
 }) {
-  const { counts, total } = useMemo(() => deriveCounts(project, cases), [project, cases])
+  const { counts, total } = useMemo(() => deriveCounts(cases), [cases])
 
   return (
     <motion.div variants={listItem}>
@@ -220,12 +411,20 @@ function ProjectCard({
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between gap-2">
               <span className="font-semibold leading-tight">{project.name}</span>
-              {project.seeded && (
-                <Badge variant="default" className="shrink-0">
-                  <Sparkles className="h-3 w-3" />
-                  Seeded
-                </Badge>
-              )}
+              <div className="flex shrink-0 items-center gap-1.5">
+                {project.seeded && (
+                  <Badge variant="default" className="shrink-0">
+                    <Sparkles className="h-3 w-3" />
+                    Seeded
+                  </Badge>
+                )}
+                <ProjectCardMenu
+                  projectName={project.name}
+                  onEdit={onEdit}
+                  onRestart={onRestart}
+                  onDelete={onDelete}
+                />
+              </div>
             </div>
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <ExternalLink className="h-3 w-3 shrink-0" />
@@ -259,7 +458,72 @@ function ProjectCard({
   )
 }
 
-/** Thin segmented status bar. Pure transform/opacity-free width fills. */
+// Per-card kebab menu. The trigger sits inside a stop-propagation wrapper so
+// clicking/keying it never fires the card's navigate; menu items act on the row.
+function ProjectCardMenu({
+  projectName,
+  onEdit,
+  onRestart,
+  onDelete,
+}: {
+  projectName: string
+  onEdit: () => void
+  onRestart: () => void
+  onDelete: () => void
+}) {
+  return (
+    <DropdownMenu>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+        className="contents"
+      >
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground"
+            aria-label={`Actions for ${projectName}`}
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+      </div>
+      <DropdownMenuContent
+        align="end"
+        onClick={(e) => e.stopPropagation()}
+        onCloseAutoFocus={(e) => e.preventDefault()}
+      >
+        <DropdownMenuItem onSelect={onEdit}>
+          <Pencil className="h-4 w-4" />
+          Edit details
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onRestart}>
+          <RotateCcw className="h-4 w-4" />
+          Restart discovery
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={onDelete}
+          className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+        >
+          <Trash2 className="h-4 w-4" />
+          Delete project
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * Thin segmented status bar. Pure transform/opacity-free width fills.
+ *
+ * Non-color cues (P2-6): the whole bar is a `role="img"` with a descriptive
+ * `aria-label` for screen readers, and a hairline divider (`border-background`)
+ * separates adjacent segments so they're distinguishable by shape, not hue
+ * alone. The labelled, numbered text legend below it (in ProjectCard) is the
+ * primary non-color readout. Dividers are static, so reduced-motion is unaffected.
+ */
 function StatusBar({ counts, total, reduce }: { counts: Record<CaseStatus, number>; total: number; reduce: boolean }) {
   const segments = SEGMENT_ORDER.filter((s) => counts[s] > 0)
   return (
@@ -268,12 +532,17 @@ function StatusBar({ counts, total, reduce }: { counts: Record<CaseStatus, numbe
       role="img"
       aria-label={segments.map((s) => `${counts[s]} ${statusMeta[s].label}`).join(', ')}
     >
-      {segments.map((s) => {
+      {segments.map((s, i) => {
         const pct = (counts[s] / total) * 100
         return (
           <motion.span
             key={s}
-            className={cn('h-full', statusMeta[s].dot)}
+            className={cn(
+              'h-full',
+              statusMeta[s].dot,
+              // hairline gap between adjacent segments — a non-color boundary cue
+              i > 0 && 'border-l border-background',
+            )}
             initial={reduce ? false : { width: 0 }}
             animate={{ width: `${pct}%` }}
             transition={{ duration: dur.slow, ease: ease.out }}
@@ -295,6 +564,7 @@ function NewProjectDialog({
   setUrl,
   seeded,
   chooseSeeded,
+  urlValid,
   canCreate,
   igniting,
   onSubmit,
@@ -308,11 +578,15 @@ function NewProjectDialog({
   setUrl: (v: string) => void
   seeded: boolean
   chooseSeeded: (v: boolean) => void
+  urlValid: boolean
   canCreate: boolean
   igniting: boolean
   onSubmit: () => void
   reduce: boolean
 }) {
+  // Only surface the inline error once the user has typed something — an empty
+  // field shouldn't read as an error the moment the dialog opens.
+  const showUrlError = !seeded && url.trim().length > 0 && !urlValid
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -363,11 +637,21 @@ function NewProjectDialog({
             <Label htmlFor="proj-url">Target URL</Label>
             <Input
               id="proj-url"
+              type="url"
+              inputMode="url"
               placeholder="https://…"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               disabled={seeded}
+              aria-invalid={showUrlError || undefined}
+              aria-describedby={showUrlError ? 'proj-url-error' : undefined}
+              className={cn(showUrlError && 'border-destructive focus-visible:ring-destructive')}
             />
+            {showUrlError && (
+              <p id="proj-url-error" className="text-xs text-destructive">
+                Enter a full URL starting with http:// or https://
+              </p>
+            )}
           </div>
 
           {/* submit is inside the form so Enter works; hidden so layout uses DialogFooter */}
@@ -461,28 +745,13 @@ const EMPTY_COUNTS: Record<CaseStatus, number> = {
 }
 
 /**
- * Prefer real case counts from the store; fall back to parsing the project's
- * `lastRun` summary string (e.g. "5 passed · 1 failed · 1 needs human").
+ * Counts come ONLY from real store cases. We deliberately do NOT parse the
+ * project's `lastRun` summary string: a card must never claim counts (e.g.
+ * "8 Passed") that the board can't actually show. Seeded projects without
+ * generated cases fall through to total === 0 → the card's "No runs yet" state.
  */
-function deriveCounts(project: Project, cases: TestCase[]): { counts: Record<CaseStatus, number>; total: number } {
-  if (cases.length > 0) {
-    const counts = { ...EMPTY_COUNTS }
-    for (const c of cases) counts[c.status] += 1
-    return { counts, total: cases.length }
-  }
-  return parseLastRun(project.lastRun)
-}
-
-function parseLastRun(lastRun?: string): { counts: Record<CaseStatus, number>; total: number } {
+function deriveCounts(cases: TestCase[]): { counts: Record<CaseStatus, number>; total: number } {
   const counts = { ...EMPTY_COUNTS }
-  if (!lastRun) return { counts, total: 0 }
-  const num = (re: RegExp) => {
-    const m = lastRun.match(re)
-    return m ? Number(m[1]) : 0
-  }
-  counts.pass = num(/(\d+)\s*pass/i)
-  counts.fail = num(/(\d+)\s*fail/i)
-  counts.needs_human = num(/(\d+)\s*needs?\s*human/i)
-  const total = counts.pass + counts.fail + counts.needs_human
-  return { counts, total }
+  for (const c of cases) counts[c.status] += 1
+  return { counts, total: cases.length }
 }

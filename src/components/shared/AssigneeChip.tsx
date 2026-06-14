@@ -26,15 +26,17 @@ export function AssigneeChip({
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium',
+        // The brand purple can't reach 4.5:1 as text on its own 10% tint, so the
+        // label stays --foreground and the colour rides the icon only (P1-4).
         isAi
-          ? 'border-primary/30 bg-primary/10 text-primary'
+          ? 'border-primary/30 bg-primary/10 text-foreground'
           : 'border-border bg-secondary text-secondary-foreground',
         interactive && 'cursor-pointer transition-colors hover:border-primary/50',
         className,
       )}
     >
       {isAi ? (
-        <Bot className="h-3.5 w-3.5" />
+        <Bot className="h-3.5 w-3.5 text-primary" />
       ) : (
         <span className="flex h-4 w-4 items-center justify-center rounded-full bg-foreground/15 text-[9px] font-semibold leading-none">
           {initials(assignee.name)}

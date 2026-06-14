@@ -66,7 +66,25 @@ export interface TestCase {
   priority: Priority
   assignee: Assignee
   status: CaseStatus
+  /**
+   * The CURRENT verdict confidence shown on the board. For an AI-decided case
+   * this is the agent's confidence; for a human-resolved relay it stays at the
+   * agent's original confidence (the human verdict is sourced separately via
+   * `resolvedBy`), so we never mislabel a human call as "Agent @100%".
+   */
   confidence?: number
+  /**
+   * Who produced the terminal verdict. Absent (or 'ai') means the agent decided;
+   * 'human' means a person resolved an escalation. Lets the assignee chip / report
+   * read "Resolved by human" instead of claiming an agent verdict.
+   */
+  resolvedBy?: 'ai' | 'human'
+  /**
+   * The agent's own confidence at the moment it escalated, preserved when a human
+   * later resolves the case. Surfaced as context ("agent was @42%") next to the
+   * human verdict.
+   */
+  agentConfidence?: number
   reasons?: string[]
   humanBrief?: string
   escalationReason?: EscalationReason
@@ -77,12 +95,18 @@ export interface TestCase {
    * deterministic "Run AI agents" animation. Never sent to a real backend.
    */
   expectedOutcome?: 'pass' | 'fail' | 'needs_human'
+  /**
+   * Mock-only marker: a case the agent ran but could not earn a verdict on (e.g.
+   * a freshly authored case with no authored expectedOutcome). The verdict layer
+   * must not paint this green — it's an honest "no verdict earned" state.
+   */
+  unverified?: boolean
 }
 
 export interface AuditEvent {
   id: string
   ts: string
-  kind: 'generated' | 'assigned' | 'ran' | 'passed' | 'failed' | 'escalated' | 'resolved' | 'created'
+  kind: 'generated' | 'assigned' | 'ran' | 'passed' | 'failed' | 'escalated' | 'resolved' | 'created' | 'updated'
   caseId?: string
   text: string
 }
@@ -128,7 +152,7 @@ export function seedProjects(): Project[] {
       targetUrl: 'https://app.demo.store',
       createdAt: '2026-06-12T09:00:00Z',
       seeded: true,
-      lastRun: '5 passed · 1 failed · 1 needs human',
+      lastRun: 'Plan ready · 7 AI · 1 manual',
     },
     {
       id: 'acme-docs',
@@ -263,13 +287,39 @@ export function seedCases(): TestCase[] {
       ],
     },
     {
+      id: 'TC-06',
+      projectId: SEED_PROJECT_ID,
+      title: 'Search returns relevant results for "lamp"',
+      priority: 'medium',
+      assignee: { type: 'ai', name: 'Agent Beacon' },
+      status: 'queued',
+      expectedOutcome: 'pass',
+      steps: [
+        'Open the search box',
+        'Type "lamp" and submit',
+        'Inspect the result list',
+      ],
+      acceptance: [
+        'At least one result is returned',
+        'Top result title contains "lamp"',
+      ],
+      confidence: 0.93,
+      reasons: ['3 results returned', 'Top result "Aurora desk lamp" matched the query'],
+      screenshot: sc('Search results for "lamp"', 'success'),
+    },
+    // TC-05 sits EARLY among the queued AI cases (right after TC-06) so the very
+    // first "Run AI agents" streams the escalation within the first case or two.
+    // It starts 'queued' — the live run reaches its decision point and PAUSES,
+    // surfacing the relay during the run rather than pre-asserting it in the seed.
+    // `confidence` is intentionally undefined here; the engine derives the ~0.42
+    // target for the pause from `expectedOutcome === 'needs_human'`.
+    {
       id: 'TC-05',
       projectId: SEED_PROJECT_ID,
       title: 'Newsletter confirmation message is clear and on-brand',
       priority: 'medium',
       assignee: { type: 'ai', name: 'Agent Atlas' },
-      status: 'needs_human',
-      confidence: 0.42,
+      status: 'queued',
       expectedOutcome: 'needs_human',
       escalationReason: 'judgment_call',
       steps: [
@@ -295,27 +345,6 @@ export function seedCases(): TestCase[] {
         { kind: 'assert', detail: 'Banner appeared, text = "Done." — ambiguous', at: 5 },
         { kind: 'escalate', detail: 'Confidence 0.42 < 0.8 → relay to human', at: 6 },
       ],
-    },
-    {
-      id: 'TC-06',
-      projectId: SEED_PROJECT_ID,
-      title: 'Search returns relevant results for "lamp"',
-      priority: 'medium',
-      assignee: { type: 'ai', name: 'Agent Beacon' },
-      status: 'queued',
-      expectedOutcome: 'pass',
-      steps: [
-        'Open the search box',
-        'Type "lamp" and submit',
-        'Inspect the result list',
-      ],
-      acceptance: [
-        'At least one result is returned',
-        'Top result title contains "lamp"',
-      ],
-      confidence: 0.93,
-      reasons: ['3 results returned', 'Top result "Aurora desk lamp" matched the query'],
-      screenshot: sc('Search results for "lamp"', 'success'),
     },
     {
       id: 'TC-07',
@@ -360,6 +389,9 @@ export function seedCases(): TestCase[] {
 }
 
 export function seedAudit(): AuditEvent[] {
+  // NOTE: TC-05 is no longer pre-asserted as escalated here — it is now a 'queued'
+  // case whose escalation happens LIVE during the first "Run AI agents". The
+  // engine emits the 'escalated' (and later 'resolved') events at run time.
   return [
     { id: 'a1', ts: '2026-06-12T09:01:10Z', kind: 'created', text: 'Project created and pointed at app.demo.store' },
     { id: 'a2', ts: '2026-06-12T09:04:32Z', kind: 'generated', text: 'Discovery found 6 features; 8 test cases generated (Rubric A avg 87)' },
@@ -367,6 +399,5 @@ export function seedAudit(): AuditEvent[] {
     { id: 'a4', ts: '2026-06-12T09:10:21Z', kind: 'ran', caseId: 'TC-01', text: 'Agent Atlas ran TC-01' },
     { id: 'a5', ts: '2026-06-12T09:10:48Z', kind: 'passed', caseId: 'TC-01', text: 'TC-01 passed (confidence 0.97)' },
     { id: 'a6', ts: '2026-06-12T09:12:03Z', kind: 'failed', caseId: 'TC-04', text: 'TC-04 failed — invalid promo code applied a discount (confidence 0.88)' },
-    { id: 'a7', ts: '2026-06-12T09:13:30Z', kind: 'escalated', caseId: 'TC-05', text: 'TC-05 escalated to a human — judgment call on confirmation copy (confidence 0.42)' },
   ]
 }

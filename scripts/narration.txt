@@ -1,0 +1,19 @@
+Meet BlackBox. The QA platform that knows when to ask for help.
+
+QA teams are stuck. Manual testing is slow and expensive. Automated scripts are brittle, and they can't make a judgment call.
+
+BlackBox is a hybrid platform where AI agents and human testers share one board.
+
+Point it at your product. Opus 4.8 explores the app, writes a complete test plan, and runs each case in a real browser, clicking, typing, and grading its own work.
+
+The agents catch real bugs on their own, like an invalid promo code that still applies a discount.
+
+But here is the moment that matters. When a case comes down to a judgment call, the agent's confidence drops. And instead of guessing, it pauses, live, in the middle of the run, and asks a human.
+
+You make the call in one line. The run picks up right where it left off. And every decision is recorded in the audit trail.
+
+The result? High volume testing on autopilot. Judgment calls escalated, never faked. AI and humans on one board. And a report you can actually trust.
+
+Getting started takes a minute. Create a project and point it at a URL. Review what the AI discovered. Assign each case to an agent or a person. Then hit run.
+
+BlackBox. QA that knows when to ask for help. Built on Opus 4.8.

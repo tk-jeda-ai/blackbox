@@ -1,25 +1,86 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import type { TestCase } from '@/mock/data'
-import { statusMeta, counterOrder, countByStatus } from '@/lib/status'
+import type { CaseStatus, TestCase } from '@/mock/data'
+import { statusMeta, counterOrder, countCases } from '@/lib/status'
 import { dur, ease } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-export function StatusCounters({ cases, className }: { cases: TestCase[]; className?: string }) {
-  const counts = countByStatus(cases.map((c) => c.status))
+export function StatusCounters({
+  cases,
+  awaitingIds,
+  selected,
+  onToggle,
+  className,
+}: {
+  cases: TestCase[]
+  /**
+   * Case ids the run engine has paused on (running + awaiting a human). These
+   * fold into the "Needs human" bucket so the counter agrees with the per-row
+   * "Needs you" badge during a pause (P2-12).
+   */
+  awaitingIds?: ReadonlySet<string>
+  /** Active filter status, lifted by the board. When set, that chip reads pressed. */
+  selected?: CaseStatus | null
+  /** Toggle handler. When provided, the counters become operable filter chips. */
+  onToggle?: (status: CaseStatus) => void
+  className?: string
+}) {
+  const counts = countCases(cases, awaitingIds)
+  const interactive = typeof onToggle === 'function'
+
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)}>
+    <div
+      className={cn('flex flex-wrap items-center gap-2', className)}
+      role={interactive ? 'group' : undefined}
+      aria-label={interactive ? 'Filter cases by status' : undefined}
+    >
       {counterOrder.map((status) => {
         const meta = statusMeta[status]
+        const count = counts[status]
+        const isSelected = selected === status
+        const dimmed = selected != null && !isSelected
+
+        // The dot + always-present text label keep status legible without relying
+        // on colour alone (P2-6); the dot is never the sole signal.
+        const inner = (
+          <>
+            <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', meta.dot)} aria-hidden />
+            <AnimatedNumber value={count} />
+            <span className={cn(interactive && isSelected ? 'text-foreground' : 'text-muted-foreground')}>
+              {meta.label}
+            </span>
+          </>
+        )
+
+        const base =
+          'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors'
+
+        if (!interactive) {
+          return (
+            <div key={status} className={cn(base, 'border-border bg-card')}>
+              {inner}
+            </div>
+          )
+        }
+
         return (
-          <div
+          <button
             key={status}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs"
+            type="button"
+            aria-pressed={isSelected}
+            aria-label={`${isSelected ? 'Remove filter' : 'Filter by'} ${meta.label} — ${count}`}
+            onClick={() => onToggle?.(status)}
+            className={cn(
+              base,
+              'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+              isSelected
+                ? 'border-ring bg-accent text-foreground shadow-sm'
+                : 'border-border bg-card hover:border-ring/50 hover:bg-accent/50',
+              dimmed && 'opacity-60 hover:opacity-100',
+            )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} />
-            <AnimatedNumber value={counts[status]} />
-            <span className="text-muted-foreground">{meta.label}</span>
-          </div>
+            {inner}
+          </button>
         )
       })}
     </div>

@@ -24,6 +24,7 @@ import {
   Loader2,
   FileJson,
   ArrowDownRight,
+  Pencil,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -44,6 +45,7 @@ const auditIcon: Record<AuditEvent['kind'], LucideIcon> = {
   failed: XCircle,
   escalated: AlertTriangle,
   resolved: CheckCircle2,
+  updated: Pencil,
 }
 
 interface ToneMeta {

@@ -8,13 +8,22 @@ export function EvidenceThumb({
   alt = 'Evidence screenshot',
   className,
   onClick,
+  caseId,
+  label,
 }: {
   src?: string
   alt?: string
   className?: string
   onClick?: () => void
+  /** Case this evidence belongs to — used to build the button's accessible name. */
+  caseId?: string
+  /** Full override for the button's accessible name. */
+  label?: string
 }) {
   const reduce = useReducedMotion()
+  // The button wraps only an image, so give it an explicit accessible name
+  // instead of leaving it to the (decorative) screenshot alt text (P1-15).
+  const buttonLabel = label ?? (caseId ? `Open evidence for ${caseId}` : 'Open evidence')
 
   if (!src) {
     return (
@@ -34,11 +43,12 @@ export function EvidenceThumb({
     <button
       type="button"
       onClick={onClick}
+      aria-label={buttonLabel}
       className={cn(
         'group relative h-9 w-14 overflow-hidden rounded-md border border-border transition-shadow hover:ring-2 hover:ring-ring',
         className,
       )}
-      title="Open evidence"
+      title={buttonLabel}
     >
       {/* evidence "develops" — the screenshot resolves out of the placeholder */}
       <AnimatePresence initial={!reduce}>
