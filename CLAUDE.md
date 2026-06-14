@@ -8,11 +8,9 @@
 > full context. Humans resolve from the same grid. Output: a trustworthy report + audit trail.
 
 This file is the contract for the build, and `rubric.md` is the self-grader — both live in
-this public repo. The detailed working specs (scope, architecture, milestones, prototype) live
-in the private planning workspace at `../planning/` (`SCOPE.md` is authoritative for what's
-in/out, plus `ARCHITECTURE.md`, `TASKS.md`, `PROTOTYPE.md`); read them before writing code. Build
-milestone-by-milestone (see `../planning/TASKS.md`); after each milestone, run the verification
-step. Do not advance with a failing verification.
+this public repo. Detailed working specs (scope, architecture, milestones, prototype) are kept
+privately and are not part of this repository. Build milestone-by-milestone; after each
+milestone, run the verification step. Do not advance with a failing verification.
 
 The flow is **Discover → Plan → Test**: Opus first explores the target app and lists its
 features/use-cases, the user edits that list, then the test plan is generated from it (a doc
