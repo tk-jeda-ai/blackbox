@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      // Shared domain + wire-protocol types, used by the real API store/adapter.
+      '@shared': path.resolve(__dirname, './shared'),
     },
   },
 })

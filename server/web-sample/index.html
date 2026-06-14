@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aurora Demo Store</title>
+    <meta
+      name="description"
+      content="Aurora — a seeded sample storefront that BlackBox agents drive in a real browser."
+    />
+    <!-- Relative paths so this works under the /sample/ static base. -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="site">
+        <div class="site-bar">
+          <a class="brand" href="#/products" data-testid="brand" aria-label="Aurora home">
+            <span class="logo" aria-hidden="true"></span>
+            Aurora
+          </a>
+
+          <nav class="primary" aria-label="Primary">
+            <a href="#/products" data-testid="nav-shop">Shop</a>
+            <a href="#/cart" data-testid="nav-cart-link">Cart</a>
+          </nav>
+
+          <form
+            class="site-search"
+            role="search"
+            data-testid="search-form"
+            aria-label="Search products"
+          >
+            <input
+              type="search"
+              name="q"
+              placeholder="Search products…"
+              aria-label="Search"
+              data-testid="search-input"
+            />
+            <button type="submit" data-testid="search-submit">Search</button>
+          </form>
+
+          <a class="cart-link" href="#/cart" data-testid="cart-link" aria-label="Cart">
+            Cart
+            <span class="cart-badge" data-testid="cart-badge" aria-label="Items in cart">0</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Router renders the active view here. -->
+      <main data-testid="view"></main>
+
+      <footer class="site">
+        <div class="footer-inner">
+          <div class="newsletter">
+            <h3>Join the newsletter</h3>
+            <p>Occasional product drops and a 10% welcome code. No spam.</p>
+            <form data-testid="newsletter-form" aria-label="Newsletter signup">
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                aria-label="Email address"
+                data-testid="newsletter-email"
+                required
+              />
+              <button type="submit" data-testid="newsletter-submit">Subscribe</button>
+            </form>
+            <div
+              class="newsletter-status"
+              aria-live="polite"
+              data-testid="newsletter-status"
+            ></div>
+          </div>
+          <p class="foot-copy">© 2026 Aurora Demo Store · Sample target for BlackBox</p>
+        </div>
+      </footer>
+    </div>
+
+    <script src="catalog.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
