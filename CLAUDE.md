@@ -34,7 +34,7 @@ money shot.
 8. Self-test suite proves the generate→execute→adjudicate→escalate loop (meta-verification).
 9. `session-log.md` exported and committed; orchestration writeup links brief + rubric + workflow.
 
-## Stack (locked — see ARCHITECTURE.md for detail)
+## Stack (locked)
 - Cloudflare Workers (Hono API) + static assets for the React SPA (Vite).
 - Cloudflare Agents SDK (`agents`) — one `TestRunAgent` Durable Object per run for orchestration + live WebSocket updates (`useAgent()` on the client).
 - Cloudflare Browser Rendering + `@cloudflare/playwright` for agent browser execution.
@@ -47,7 +47,7 @@ money shot.
 - Keep test cases short (≤ ~8 steps) — session keep-alive caps at 10 min, and each step costs an Opus call.
 - The escalation rule (rubric.md, Rubric B) is sacred: **when confidence is low or the agent is blocked, escalate — never guess a verdict.**
 - DQ guardrails: not a dashboard-as-main-feature (the product is the agent execution + relay workflow); no image/camera analysis; no chatbot; no basic RAG. All demo code in this public repo; only show what's built during the event.
-- **Security (non-negotiable):** the repo is public — NO real credentials, customer data, or company IP anywhere in it. Demo runs only against the seeded sample app with throwaway creds. Credentials entered at runtime are encrypted at rest (Secrets Store or AES-in-D1), never committed/logged/returned to the client. See `SCOPE.md` Security.
+- **Security (non-negotiable):** the repo is public — NO real credentials, customer data, or company IP anywhere in it. Demo runs only against the seeded sample app with throwaway creds. Credentials entered at runtime are encrypted at rest (Secrets Store or AES-in-D1), never committed/logged/returned to the client.
 
 ## Coding conventions
 - TypeScript, strict mode. Small modules. No dead code.
